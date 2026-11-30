@@ -138,6 +138,22 @@ describe('saved data', () => {
     expect(repository.getSnapshot().problem).toMatch(/not being saved/);
   });
 
+  it('keeps changes that could not be saved and writes them later', async () => {
+    const { repository, persistence } = await memoryRepository();
+    persistence.broken = true;
+    const id = repository.createHabit(fields());
+    repository.updateHabit(id, { name: 'Walk' });
+    // Reading the database again must not throw the unsaved edits away.
+    await repository.load();
+    expect(repository.getSnapshot().habits[0]?.name).toBe('Walk');
+
+    persistence.broken = false;
+    await repository.load();
+    expect(repository.getSnapshot().problem).toBeNull();
+    const reopened = await memoryRepository(persistence);
+    expect(reopened.repository.getSnapshot().habits[0]?.name).toBe('Walk');
+  });
+
   it('round trips through a backup', async () => {
     const { repository } = await setup({}, ['2026-11-01']);
     const file = JSON.parse(JSON.stringify(toBackup(repository.allRecords()))) as unknown;

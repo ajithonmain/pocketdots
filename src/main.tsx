@@ -6,7 +6,20 @@ import { App } from './App';
 import { repository, startBackgroundSync } from './app/services';
 import './styles.css';
 
-registerSW({ immediate: true });
+// A new version takes over once the app is in the background, so it never
+// reloads in the middle of an edit or straight after launch.
+registerSW({
+  immediate: true,
+  onNeedReload() {
+    const reload = () => {
+      if (document.visibilityState === 'hidden') {
+        void repository.flushed().then(() => location.reload());
+      }
+    };
+    document.addEventListener('visibilitychange', reload);
+    reload();
+  },
+});
 
 const root = createRoot(document.getElementById('root')!);
 

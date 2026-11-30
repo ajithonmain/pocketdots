@@ -452,9 +452,7 @@ button:not(:disabled):active {
   flex: none;
 }
 
-/* Sits above the card sized open button. */
-.card-add {
-  position: relative;
+.card-go {
   display: grid;
   place-items: center;
   flex: none;
@@ -462,8 +460,7 @@ button:not(:disabled):active {
   height: 44px;
   margin-left: auto;
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--card);
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
 /* Current week */

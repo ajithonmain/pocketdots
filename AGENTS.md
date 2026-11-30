@@ -14,7 +14,8 @@ tap, there is no marketing copy, and nothing is gated. No streaks.
   touch targets.
 - Dot-matrix and circle composition. Palette: black, white, red `#d71921` and greys. Red marks today
   and the primary action.
-- Home: one card per habit with the current week, Monday first.
+- Home: one card per habit with the current week, Monday first. Today's circle checks in; the arrow
+  and the rest of the card open the habit page.
 - Habit page: large day number, month and year, weekday, month of filled circles.
 - SVG only for icons and lettering. No icon packages. No emojis in source, comments or interface.
 - Check dark and light themes in a browser before reporting interface work as done.

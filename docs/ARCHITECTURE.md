@@ -26,6 +26,11 @@ The theme is stored per device and is not synced.
 `Repository` holds all records in memory and writes each change through to IndexedDB, together with
 a queue of keys still to upload. The interface never waits for the network.
 
+Mobile browsers can leave a database open request unanswered or drop the connection in the
+background, so `connection.ts` times out, reopens and retries. A change that still cannot be written
+stays queued in memory and is retried. `index.html` shows a splash until the first read finishes, and
+a new app version reloads only while the app is hidden.
+
 ## Sync
 
 A vault is identified by a random 256 bit key held by the devices. The server stores only its

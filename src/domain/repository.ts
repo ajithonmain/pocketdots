@@ -67,6 +67,8 @@ export class Repository {
   private listeners = new Set<() => void>();
   private editListeners = new Set<() => void>();
   private writes: Promise<void> = Promise.resolve();
+  /** Changes the device has not accepted yet, oldest first. */
+  private unsaved: Change[] = [];
 
   constructor(
     private readonly persistence: Persistence,
@@ -75,6 +77,12 @@ export class Repository {
   ) {}
 
   async load(): Promise<void> {
+    if (this.unsaved.length > 0) {
+      this.commit();
+      await this.writes;
+      // Memory is ahead of the database, so reading it back would lose changes.
+      if (this.unsaved.length > 0) return;
+    }
     // Read again if something was written while reading, so no edit is lost.
     let writes: Promise<void>;
     let stored: Stored;
@@ -259,9 +267,17 @@ export class Repository {
     this.commit({ meta: this.meta });
   }
 
-  private commit(change: Change): void {
+  /** Writes in order. A failed change stays queued and is tried again later. */
+  private commit(change?: Change): void {
+    if (change) this.unsaved.push(change);
     this.writes = this.writes
-      .then(() => this.persistence.save(change))
+      .then(async () => {
+        let next: Change | undefined;
+        while ((next = this.unsaved[0])) {
+          await this.persistence.save(next);
+          this.unsaved.shift();
+        }
+      })
       .then(
         () => {
           if (this.problem !== null) {

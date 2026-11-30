@@ -108,16 +108,10 @@ function HabitCard({
           </span>
         )}
         {status === 'ended' && <span className="chip">Ended</span>}
-        {status === 'due' && (
-          <button
-            type="button"
-            className="card-add"
-            aria-label={`Add a check-in to ${habit.name} today`}
-            onClick={checkIn}
-          >
-            <Icon name="plus" size={22} />
-          </button>
-        )}
+        {/* Decoration only: the tap goes to the card sized open button. */}
+        <span className="card-go" aria-hidden="true">
+          <Icon name="next" size={20} />
+        </span>
       </div>
 
       <ol className="week">

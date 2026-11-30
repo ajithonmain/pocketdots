@@ -11,9 +11,30 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>PocketDots</title>
+    <style>
+      html {
+        background: #000;
+      }
+      .splash {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 16px;
+        color: #fff;
+        font: 600 15px system-ui, sans-serif;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown at once, until the app has read its data. -->
+      <div class="splash">
+        <img src="/favicon.svg" width="128" height="128" alt="" />
+        <span>PocketDots</span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
