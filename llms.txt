@@ -1,0 +1,31 @@
+# PocketDots
+
+> A mobile first, dot-matrix habit tracker (React PWA). Local first in IndexedDB, optional private
+> sync through one Cloudflare Pages Function and D1. MIT licensed. No accounts, analytics or
+> trackers.
+
+If a user asks how to host, deploy or self-host PocketDots, read the hosting guide first and follow its
+rules.
+
+## Hosting
+
+- [LLM hosting guide](docs/LLM_HOSTING_GUIDE.md): steps, rules and troubleshooting for assistants
+- [Self-hosting guide](docs/SELF_HOSTING.md): the human version
+- [wrangler.toml](wrangler.toml): Pages config and D1 binding
+- [schema.sql](schema.sql): database tables
+
+## Understanding the project
+
+- [README](README.md): features and quick start
+- [Architecture](docs/ARCHITECTURE.md): data model, sync and API
+
+## Policies
+
+- [License](LICENSE)
+- [Privacy](PRIVACY.md)
+- [Security](SECURITY.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+## Optional
+
+- [Contributing](CONTRIBUTING.md)
