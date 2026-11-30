@@ -1,25 +1,13 @@
 import '@fontsource-variable/roboto';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { registerSW } from 'virtual:pwa-register';
 import { App } from './App';
 import { repository, startBackgroundSync } from './app/services';
+import { startUpdates } from './app/update';
 import './styles.css';
 
-// A new version takes over once the app is in the background, so it never
-// reloads in the middle of an edit or straight after launch.
-registerSW({
-  immediate: true,
-  onNeedReload() {
-    const reload = () => {
-      if (document.visibilityState === 'hidden') {
-        void repository.flushed().then(() => location.reload());
-      }
-    };
-    document.addEventListener('visibilitychange', reload);
-    reload();
-  },
-});
+// Started first, so a fixed version can arrive even when storage fails to open.
+startUpdates();
 
 const root = createRoot(document.getElementById('root')!);
 

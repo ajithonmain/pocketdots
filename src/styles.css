@@ -1400,12 +1400,74 @@ button:not(:disabled):active {
   outline: 2px solid var(--red);
 }
 
-.archived {
+/* Grouped rows, as in Settings */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.group > .label,
+.group > .hint {
+  padding: 0 20px;
+}
+
+.rows {
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.rows > * {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 44px;
+  gap: 14px;
+  width: 100%;
+  min-height: 58px;
+  padding: 0 20px;
+  font-size: 15px;
   text-align: left;
+}
+
+.rows > * > svg {
+  flex: none;
+}
+
+.rows > * + * {
+  border-top: 1px solid var(--surface-2);
+}
+
+:root[data-theme='light'] .rows > * + * {
+  border-color: var(--bg);
+}
+
+.rows > button:not(:disabled):active {
+  transform: none;
+  background: var(--surface-2);
+}
+
+.rows .value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+}
+
+.value.is-new {
+  color: var(--alert);
+  font-weight: 700;
 }
 
 /* Toast */
@@ -1450,6 +1512,42 @@ button:not(:disabled):active {
 
 :root[data-theme='light'] .toast button {
   color: #ff8085;
+}
+
+/* New version */
+.update {
+  position: fixed;
+  z-index: 16;
+  top: calc(env(safe-area-inset-top) + 12px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(448px, 100% - 24px);
+  padding: 10px 10px 10px 18px;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--black);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  transform: translateX(-50%);
+}
+
+.update div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.update span {
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+:root[data-theme='light'] .update {
+  background: var(--black);
+  color: var(--white);
 }
 
 /* Dialog */
@@ -1611,4 +1709,12 @@ button:not(:disabled):active {
   .burst i {
     display: none;
   }
+}
+
+.about {
+  margin-top: 20px;
+}
+
+.panel.status {
+  flex-direction: row;
 }

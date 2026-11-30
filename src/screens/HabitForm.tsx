@@ -91,7 +91,7 @@ export function NameSheet({
             aria-pressed={name === item.name}
             onClick={() => setName(item.name)}
           >
-            <DotIcon name={item.icon} size={14} />
+            <DotIcon name={item.icon} size={18} />
             {item.name}
           </button>
         ))}
@@ -201,7 +201,7 @@ export function ConfigSheet({
     >
       <div className={`preview tone-${fields.tone}`}>
         <span className="badge">
-          <DotIcon name={fields.icon} size={22} />
+          <DotIcon name={fields.icon} size={28} />
         </span>
         <input
           aria-label="Habit name"
@@ -235,7 +235,7 @@ export function ConfigSheet({
               aria-pressed={fields.icon === icon}
               onClick={() => set({ icon })}
             >
-              <DotIcon name={icon} size={24} />
+              <DotIcon name={icon} size={28} />
             </button>
           ))}
         </div>

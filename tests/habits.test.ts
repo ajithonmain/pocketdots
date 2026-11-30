@@ -203,11 +203,11 @@ describe('saved data', () => {
 });
 
 describe('icons', () => {
-  it('has one 9 by 9 drawing for every choice', () => {
+  it('has one 11 by 11 drawing for every choice', () => {
     expect(new Set(HABIT_ICONS).size).toBe(HABIT_ICONS.length);
     expect(Object.keys(ICON_BITMAPS).sort()).toEqual([...HABIT_ICONS].sort());
     for (const bitmap of Object.values(ICON_BITMAPS)) {
-      expect(bitmap.join('\n')).toMatch(/^([.#]{9}\n){8}[.#]{9}$/);
+      expect(bitmap.join('\n')).toMatch(/^([.#]{11}\n){10}[.#]{11}$/);
     }
   });
 });

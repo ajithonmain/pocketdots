@@ -54,11 +54,11 @@ export const DotIcon = memo(function DotIcon({
 }) {
   const path = ICON_BITMAPS[name]
     .flatMap((row, y) =>
-      [...row].map((bit, x) => (bit === '#' ? circle(x + 0.5, y + 0.5, 0.5) : '')),
+      [...row].map((bit, x) => (bit === '#' ? circle(x + 0.5, y + 0.5, 0.48) : '')),
     )
     .join('');
   return (
-    <svg viewBox="0 0 9 9" width={size} height={size} fill="currentColor" aria-hidden="true">
+    <svg viewBox="0 0 11 11" width={size} height={size} fill="currentColor" aria-hidden="true">
       <path d={path} />
     </svg>
   );

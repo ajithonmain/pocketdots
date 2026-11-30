@@ -6,13 +6,15 @@ import { DetailSheet, DaySheet } from './screens/HabitDetail';
 import { ConfigSheet, NameSheet } from './screens/HabitForm';
 import { Settings } from './screens/Settings';
 import { Stats } from './screens/Stats';
+import { SyncSheet } from './screens/SyncPanel';
 import { Today } from './screens/Today';
 import { ConfirmContext, ConfirmDialog, type Question } from './ui/Confirm';
 import { Icon, type IconName } from './ui/Icon';
 import { hideToast, ToastHost } from './ui/Toast';
+import { UpdatePrompt } from './ui/UpdatePrompt';
 
 const TABS: { tab: Tab; icon: IconName; label: string }[] = [
-  { tab: 'today', icon: 'today', label: 'Today' },
+  { tab: 'today', icon: 'habits', label: 'Habits' },
   { tab: 'stats', icon: 'stats', label: 'Stats' },
   { tab: 'settings', icon: 'settings', label: 'Settings' },
 ];
@@ -67,6 +69,9 @@ export function App() {
     const key = `${index}-${sheet.kind}`;
     if (sheet.kind === 'name') {
       return <NameSheet key={key} draft={sheet.draft} active={front} router={router} />;
+    }
+    if (sheet.kind === 'sync') {
+      return <SyncSheet key={key} active={front} router={router} />;
     }
     const id = sheet.kind === 'config' ? sheet.habitId : sheet.id;
     const habit = habits.find((item) => item.id === id) ?? null;
@@ -143,6 +148,7 @@ export function App() {
 
       {sheets.map(renderSheet)}
       <ToastHost />
+      {sheets.length === 0 && <UpdatePrompt />}
       {question && <ConfirmDialog question={question} onDone={() => setQuestion(null)} />}
     </ConfirmContext.Provider>
   );

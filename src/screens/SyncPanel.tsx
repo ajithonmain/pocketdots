@@ -1,8 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { engine, useRepository, useSyncState } from '../app/services';
-import type { ServerInfo } from '../sync/engine';
+import type { ServerInfo, SyncPhase } from '../sync/engine';
+import type { Router } from '../app/router';
 import { DotText } from '../dots/Dots';
 import { useConfirm } from '../ui/Confirm';
+import { Icon } from '../ui/Icon';
+import { ActionRow } from '../ui/Rows';
+import { Sheet } from '../ui/Sheet';
 
 const ago = (time: number | null, now: number): string => {
   if (time === null) return 'Not synced yet';
@@ -39,9 +43,50 @@ function useAction() {
   return { busy, error, run };
 }
 
-export function SyncPanel() {
+/** One line for the Settings row. */
+export function useSyncSummary(): { phase: SyncPhase; text: string } {
   const { meta } = useRepository();
-  return meta.vaultKey ? <Connected vaultKey={meta.vaultKey} /> : <Setup />;
+  const { phase } = useSyncState();
+  const now = useNow(15_000);
+  if (!meta.vaultKey) return { phase: 'off', text: 'Off' };
+  const text =
+    phase === 'syncing'
+      ? 'Syncing'
+      : phase === 'offline'
+        ? 'Offline'
+        : phase === 'error'
+          ? 'Needs attention'
+          : ago(meta.lastSyncedAt, now);
+  return { phase, text };
+}
+
+export function SyncSheet({ active, router }: { active: boolean; router: Router }) {
+  const { meta } = useRepository();
+  return (
+    <Sheet
+      label="Sync"
+      active={active}
+      onClose={router.close}
+      header={
+        <>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Close"
+            onClick={() => router.close()}
+          >
+            <Icon name="close" />
+          </button>
+          <h2>Sync</h2>
+          <span className="icon-button" />
+        </>
+      }
+    >
+      <div className="stack">
+        {meta.vaultKey ? <Connected vaultKey={meta.vaultKey} /> : <Setup />}
+      </div>
+    </Sheet>
+  );
 }
 
 function Setup() {
@@ -148,39 +193,41 @@ function Connected({ vaultKey }: { vaultKey: string }) {
 
   return (
     <>
-      <p className={`status status-${state.phase}`} role="status">
+      <p className={`panel status status-${state.phase}`} role="status">
         <i /> {status}
       </p>
-      <div className="row">
-        <button type="button" className="button grow" onClick={() => void engine.run()}>
-          Sync now
-        </button>
-        <button
-          type="button"
-          className="button button-red grow"
-          disabled={busy}
-          onClick={() => void run(async () => setPairing(await engine.createPairCode()))}
-        >
-          Link a device
-        </button>
-      </div>
+
+      <button
+        type="button"
+        className="button button-red button-block"
+        disabled={busy}
+        onClick={() => void run(async () => setPairing(await engine.createPairCode()))}
+      >
+        Link a device
+      </button>
 
       {pairing && left > 0 && (
         <div className="code">
           <DotText text={pairing.code} size={28} />
           <strong>{pairing.code}</strong>
           <p>
-            On the other device open Settings and type this code. It works once and expires in{' '}
-            {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}.
+            On the other device open Settings, then Sync, and type this code. It works once and
+            expires in {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}.
           </p>
         </div>
       )}
 
-      <button type="button" className="button button-block" onClick={() => setShowKey(!showKey)}>
-        {showKey ? 'Hide sync key' : 'Show sync key'}
-      </button>
+      <div className="rows">
+        <ActionRow icon="sync" label="Sync now" onClick={() => void engine.run()} />
+        <ActionRow
+          icon="key"
+          label={showKey ? 'Hide sync key' : 'Show sync key'}
+          onClick={() => setShowKey(!showKey)}
+        />
+      </div>
+
       {showKey && (
-        <div className="key">
+        <div className="panel key">
           <code>{vaultKey}</code>
           <p className="hint">
             Anyone with this key can read and change your habits. Keep a copy somewhere private: it
@@ -201,37 +248,36 @@ function Connected({ vaultKey }: { vaultKey: string }) {
         </div>
       )}
 
-      <button
-        type="button"
-        className="button button-block"
-        onClick={() =>
-          confirm({
-            title: 'Stop syncing this device?',
-            message:
-              'Habits stay on this device and in the cloud. Without the sync key or a linked device you cannot reach the cloud copy again.',
-            confirmLabel: 'Disconnect',
-            onConfirm: () => engine.disconnect(),
-          })
-        }
-      >
-        Disconnect this device
-      </button>
-      <button
-        type="button"
-        className="button button-block is-danger"
-        disabled={busy}
-        onClick={() =>
-          confirm({
-            title: 'Delete the cloud copy?',
-            message:
-              'All synced data is erased from the server and every device stops syncing. Habits already on your devices are kept. This cannot be undone.',
-            confirmLabel: 'Delete cloud copy',
-            onConfirm: () => void run(() => engine.deleteCloudData()),
-          })
-        }
-      >
-        Delete cloud copy
-      </button>
+      <div className="rows">
+        <ActionRow
+          icon="unlink"
+          label="Disconnect this device"
+          onClick={() =>
+            confirm({
+              title: 'Stop syncing this device?',
+              message:
+                'Habits stay on this device and in the cloud. Without the sync key or a linked device you cannot reach the cloud copy again.',
+              confirmLabel: 'Disconnect',
+              onConfirm: () => engine.disconnect(),
+            })
+          }
+        />
+        <ActionRow
+          icon="trash"
+          label="Delete cloud copy"
+          danger
+          disabled={busy}
+          onClick={() =>
+            confirm({
+              title: 'Delete the cloud copy?',
+              message:
+                'All synced data is erased from the server and every device stops syncing. Habits already on your devices are kept. This cannot be undone.',
+              confirmLabel: 'Delete cloud copy',
+              onConfirm: () => void run(() => engine.deleteCloudData()),
+            })
+          }
+        />
+      </div>
       {error && (
         <p className="error" role="alert">
           {error}

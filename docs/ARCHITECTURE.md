@@ -28,8 +28,14 @@ a queue of keys still to upload. The interface never waits for the network.
 
 Mobile browsers can leave a database open request unanswered or drop the connection in the
 background, so `connection.ts` times out, reopens and retries. A change that still cannot be written
-stays queued in memory and is retried. `index.html` shows a splash until the first read finishes, and
-a new app version reloads only while the app is hidden.
+stays queued in memory and is retried. `index.html` shows a splash until the first read finishes.
+
+## Updates
+
+The app looks for a new version on launch, when it returns to the front, when the network returns and
+every 30 minutes. A new version downloads and waits, and an alert offers to apply it. If the alert is
+ignored, the version applies when the app is put in the background with no sheet open, so typed text
+and pairing codes are never lost. Settings shows the version, its build time and a manual check.
 
 ## Sync
 

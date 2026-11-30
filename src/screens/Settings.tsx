@@ -2,14 +2,23 @@ import { useState, type ChangeEvent } from 'react';
 import { useInstall } from '../app/install';
 import { engine, repository } from '../app/services';
 import type { Router } from '../app/router';
+import { applyUpdate, checkForUpdate, useUpdateState, type CheckResult } from '../app/update';
 import { parseBackup, toBackup } from '../domain/records';
 import { THEMES, type HabitView, type ISODate, type Theme } from '../domain/types';
 import { DotIcon, DotText } from '../dots/Dots';
 import { useConfirm } from '../ui/Confirm';
-import { SyncPanel } from './SyncPanel';
+import { Icon } from '../ui/Icon';
+import { ActionRow } from '../ui/Rows';
+import { useSyncSummary } from './SyncPanel';
 
 const THEME_NAMES: Record<Theme, string> = { dark: 'Dark', light: 'Light', system: 'System' };
 const MAX_BACKUP_BYTES = 20 * 1024 * 1024;
+const CHECK_MESSAGES: Record<CheckResult, string> = {
+  ready: 'A new version is ready.',
+  current: 'You have the latest version.',
+  offline: 'Could not check. Connect to the internet and try again.',
+  unavailable: 'Update checks are not available in this browser yet.',
+};
 
 export function Settings({
   archived,
@@ -24,6 +33,7 @@ export function Settings({
 }) {
   const confirm = useConfirm();
   const install = useInstall();
+  const sync = useSyncSummary();
   const [notice, setNotice] = useState('');
 
   const exportData = () => {
@@ -59,12 +69,30 @@ export function Settings({
         </h1>
       </header>
 
-      <section className="panel">
-        <h2 className="label">Sync</h2>
-        <SyncPanel />
+      <section className="group">
+        <h2 className="label">Devices</h2>
+        <div className="rows">
+          <ActionRow
+            icon="sync"
+            label="Sync"
+            value={
+              <>
+                {sync.text}
+                <Icon name="chevron" size={16} />
+              </>
+            }
+            onClick={() => router.open({ kind: 'sync' })}
+          />
+          {install.prompt && (
+            <ActionRow icon="phone" label="Add to home screen" onClick={install.prompt} />
+          )}
+        </div>
+        {install.visible && !install.prompt && (
+          <p className="hint">To install, tap Share in Safari, then Add to Home Screen.</p>
+        )}
       </section>
 
-      <section className="panel">
+      <section className="group">
         <h2 className="label">Appearance</h2>
         <div className="segmented" role="group" aria-label="Theme">
           {THEMES.map((option) => (
@@ -80,67 +108,55 @@ export function Settings({
         </div>
       </section>
 
-      {install.visible && (
-        <section className="panel">
-          <h2 className="label">Install</h2>
-          {install.prompt ? (
-            <button type="button" className="button button-block" onClick={install.prompt}>
-              Add to home screen
-            </button>
-          ) : (
-            <p className="hint">
-              In Safari tap Share, then Add to Home Screen. The app then opens full screen and works
-              offline.
-            </p>
-          )}
-        </section>
-      )}
-
       {archived.length > 0 && (
-        <section className="panel">
+        <section className="group">
           <h2 className="label">Archived</h2>
-          {archived.map((habit) => (
-            <button
-              key={habit.id}
-              type="button"
-              className="archived"
-              onClick={() => router.open({ kind: 'habit', id: habit.id })}
-            >
-              <DotIcon name={habit.icon} size={18} />
-              {habit.name}
-            </button>
-          ))}
+          <div className="rows">
+            {archived.map((habit) => (
+              <button
+                key={habit.id}
+                type="button"
+                onClick={() => router.open({ kind: 'habit', id: habit.id })}
+              >
+                <DotIcon name={habit.icon} size={20} />
+                <span>{habit.name}</span>
+                <span className="value">
+                  <Icon name="chevron" size={16} />
+                </span>
+              </button>
+            ))}
+          </div>
         </section>
       )}
 
-      <section className="panel">
+      <section className="group">
         <h2 className="label">Your data</h2>
-        <button type="button" className="button button-block" onClick={exportData}>
-          Export backup
-        </button>
-        <label className="button button-block file-button">
-          Import backup
-          <input type="file" accept="application/json,.json" onChange={importData} />
-        </label>
-        <button
-          type="button"
-          className="button button-block is-danger"
-          onClick={() =>
-            confirm({
-              title: 'Erase this device?',
-              message:
-                'All habits and the sync key are removed from this device. The cloud copy is not changed. This cannot be undone.',
-              confirmLabel: 'Erase',
-              onConfirm: () => {
-                engine.disconnect();
-                repository.clear();
-                setNotice('This device was erased.');
-              },
-            })
-          }
-        >
-          Erase this device
-        </button>
+        <div className="rows">
+          <ActionRow icon="download" label="Export backup" onClick={exportData} />
+          <label className="file-button">
+            <Icon name="upload" size={20} />
+            <span>Import backup</span>
+            <input type="file" accept="application/json,.json" onChange={importData} />
+          </label>
+          <ActionRow
+            icon="trash"
+            label="Erase this device"
+            danger
+            onClick={() =>
+              confirm({
+                title: 'Erase this device?',
+                message:
+                  'All habits and the sync key are removed from this device. The cloud copy is not changed. This cannot be undone.',
+                confirmLabel: 'Erase',
+                onConfirm: () => {
+                  engine.disconnect();
+                  repository.clear();
+                  setNotice('This device was erased.');
+                },
+              })
+            }
+          />
+        </div>
         {notice && (
           <p className="hint" role="status">
             {notice}
@@ -148,7 +164,66 @@ export function Settings({
         )}
       </section>
 
-      <p className="hint centered">PocketDots is open source. No accounts, ads or trackers.</p>
+      <About />
+
+      <p className="hint centered about">PocketDots is open source. No accounts, ads or trackers.</p>
     </>
+  );
+}
+
+/** The installed version and a way to look for a newer one. */
+function About() {
+  const update = useUpdateState();
+  const [check, setCheck] = useState<CheckResult | 'checking' | null>(null);
+  const [updating, setUpdating] = useState(false);
+  const ready = update !== 'none';
+  const built = new Date(__BUILD_TIME__).toLocaleString([], {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+
+  return (
+    <section className="group">
+      <h2 className="label">App</h2>
+      <div className="rows">
+        <div>
+          <span>Version</span>
+          <span className="value">{__APP_VERSION__}</span>
+        </div>
+        <div>
+          <span>Last updated</span>
+          <span className="value">
+            <time dateTime={__BUILD_TIME__}>{built}</time>
+          </span>
+        </div>
+        {ready ? (
+          <ActionRow
+            icon="download"
+            label={updating ? 'Updating' : 'Update now'}
+            value={<span className="value is-new">New</span>}
+            disabled={updating}
+            onClick={() => {
+              setUpdating(true);
+              void applyUpdate();
+            }}
+          />
+        ) : (
+          <ActionRow
+            icon="sync"
+            label={check === 'checking' ? 'Checking' : 'Check for updates'}
+            disabled={check === 'checking'}
+            onClick={() => {
+              setCheck('checking');
+              void checkForUpdate().then(setCheck);
+            }}
+          />
+        )}
+      </div>
+      {check && check !== 'checking' && (
+        <p className="hint" role="status">
+          {CHECK_MESSAGES[check]}
+        </p>
+      )}
+    </section>
   );
 }

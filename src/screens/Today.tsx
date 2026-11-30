@@ -94,7 +94,7 @@ function HabitCard({
       />
       <div className="card-head">
         <span className="card-icon">
-          <DotIcon name={habit.icon} size={24} />
+          <DotIcon name={habit.icon} size={28} />
         </span>
         <h2>{habit.name}</h2>
         <span className="card-count" aria-label={`${stats.kept} days kept`}>

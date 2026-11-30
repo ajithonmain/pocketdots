@@ -151,7 +151,7 @@ function StatRow({ habit, today, router }: { habit: HabitView; today: ISODate; r
       />
       <div className="card-top">
         <span className="badge">
-          <DotIcon name={habit.icon} size={22} />
+          <DotIcon name={habit.icon} size={26} />
         </span>
         <div className="card-title">
           <h2>{habit.name}</h2>

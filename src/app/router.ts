@@ -11,7 +11,8 @@ export type SheetRoute =
   | { kind: 'name'; draft: string }
   | { kind: 'config'; draft: string; habitId: string | null }
   | { kind: 'habit'; id: string }
-  | { kind: 'day'; id: string; date: ISODate };
+  | { kind: 'day'; id: string; date: ISODate }
+  | { kind: 'sync' };
 
 export interface Route {
   tab: Tab;

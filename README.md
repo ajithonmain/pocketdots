@@ -9,6 +9,7 @@ A habit tracker made of dots. Built for the phone, installable as an app, and yo
 - Works offline. Data lives on your device first.
 - Optional sync between devices on your own Cloudflare account. No accounts, ads or trackers.
 - Dark, light and system themes. Backup and restore as a file.
+- Updates itself, with an alert when a new version is ready.
 
 ## Quick start
 
