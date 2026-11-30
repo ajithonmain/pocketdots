@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.png" width="360" alt="Pocket Dots logo: a stitched pocket holding three dots">
+</p>
+
 # PocketDots
 
 A habit tracker made of dots. Built for the phone, installable as an app, and yours to host.
